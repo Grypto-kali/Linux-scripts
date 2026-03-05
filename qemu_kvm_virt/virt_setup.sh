@@ -10,22 +10,18 @@ sudo apt upgrade -y
 
 # Install required virtualization packages
 echo "Installing required virtualization packages..."
-sudo apt install -y qemu-kvm libvirt-daemon-system libvirt-clients bridge-utils virt-manager
+sudo apt install --no-install-recommends qemu-system-x86 libvirt-daemon-system libvirt-clients virt-manager gir1.2-spiceclientgtk-3.0 qemu-system-gui qemu-system-modules-spice dnsmasq-base qemu-utils ovmf swtpm swtpm-tools safe-rm xz-utils
 
-# Add the current user to the libvirt group
-echo "Adding the current user to the libvirt group..."
 sudo adduser $USER libvirt
 
-# Add the current user to the kvm group
-echo "Adding the current user to the kvm group..."
-sudo adduser $USER kvm
+sudo adduser $USER libvirt-qemu
 
-# Start the libvirtd service
-echo "Starting the libvirtd service..."
-sudo systemctl start libvirtd
+sudo adduser "$(whoami)" libvirt
 
-# Enable the libvirtd service to start on boot
-echo "Enabling the libvirtd service to start on boot..."
-sudo systemctl enable libvirtd
+sudo adduser "$(whoami)" kvm
 
-echo "All tasks completed! Remember to log out and log back in for group membership changes to take effect."
+sudo systemctl restart libvirtd
+
+sudo virsh -c qemu:///system net-autostart default
+
+sudo virsh -c qemu:///system net-start default
